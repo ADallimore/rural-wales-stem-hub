@@ -107,6 +107,10 @@ assert.deepEqual(JSON.parse(h.context.localStorage.getItem('mySTEMTimeline')),[]
 h.context.failLoad=true;evaluate('loadData()');
 assert.equal(element('load-error').classList.contains('hidden'),false);
 assert.equal(element('opportunities-container').classList.contains('hidden'),true);
+trigger('view-list','click');
+assert.equal(element('results-count').textContent,'Could not load listings');
+assert.equal(element('empty-state').classList.contains('hidden'),true);
+assert.equal(element('opportunities-container').classList.contains('hidden'),true);
 h.context.failLoad=false;trigger('retry-load','click');
 assert.equal(count(),3);
 assert.equal(element('load-error').classList.contains('hidden'),true);

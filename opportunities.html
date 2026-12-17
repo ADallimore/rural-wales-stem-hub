@@ -39,7 +39,7 @@
         .opp-list-item { padding: 1.5rem; border: 1px solid #e2e8f0; border-radius: 12px; transition: all 0.2s; cursor: pointer; }
         .opp-list-item:hover { box-shadow: 0 10px 25px rgba(16, 185, 129, 0.1); border-color: #10b981; }
         
-        @media (max-width: 768px) {
+        @media (width < 1024px) {
             .sidebar { display: none; }
             .sidebar.mobile-open { display: block; position: fixed; left: 0; top: 80px; width: 100%; background: white; z-index: 40; max-height: 60vh; overflow-y: auto; }
         }
@@ -92,16 +92,16 @@
     <div class="flex-grow flex flex-col lg:flex-row max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 gap-8">
 
         <!-- Sidebar Filters (Desktop) -->
-        <aside class="sidebar lg:w-64 flex-shrink-0 lg:block">
+        <aside id="opportunity-filters" class="sidebar lg:w-64 flex-shrink-0 lg:block">
             <div class="bg-white rounded-2xl border border-slate-200 p-6 sticky top-24 shadow-sm">
                 <div class="flex justify-between items-center mb-6 lg:hidden">
                     <h3 class="font-bold text-lg">Filters</h3>
-                    <button id="close-filters" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+                    <button id="close-filters" type="button" aria-label="Close filters" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl" aria-hidden="true"></i></button>
                 </div>
 
                 <!-- Search -->
                 <div class="sidebar-filter-group">
-                    <label class="block text-sm font-bold text-slate-700 mb-3">Search</label>
+                    <label for="search-input" class="block text-sm font-bold text-slate-700 mb-3">Search</label>
                     <input type="text" id="search-input" placeholder="Role, company, keyword..." class="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-sm">
                 </div>
 
@@ -140,14 +140,14 @@
                     <div id="results-count" role="status" aria-live="polite" class="text-slate-600 font-semibold">Loading...</div>
                     <label class="flex items-center gap-2 text-sm text-slate-700"><input id="include-closed" type="checkbox" class="accent-emerald-600"> Include closed / past-season listings</label>
                     <div class="flex items-center gap-2">
-                        <button id="view-list" class="p-2.5 rounded-lg bg-emerald-100 text-emerald-600 hover:bg-emerald-600 hover:text-white transition" title="List view">
-                            <i class="fa-solid fa-list"></i>
+                        <button id="view-list" type="button" aria-label="List view" aria-pressed="true" class="p-2.5 rounded-lg bg-emerald-100 text-emerald-600 hover:bg-emerald-600 hover:text-white transition" title="List view">
+                            <i class="fa-solid fa-list" aria-hidden="true"></i>
                         </button>
-                        <button id="view-grid" class="p-2.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition" title="Grid view">
-                            <i class="fa-solid fa-grid-2"></i>
+                        <button id="view-grid" type="button" aria-label="Grid view" aria-pressed="false" class="p-2.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition" title="Grid view">
+                            <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
                         </button>
-                        <button id="filter-toggle" class="lg:hidden p-2.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-                            <i class="fa-solid fa-sliders"></i>
+                        <button id="filter-toggle" type="button" aria-label="Filters" aria-controls="opportunity-filters" aria-expanded="false" class="lg:hidden p-2.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                            <i class="fa-solid fa-sliders" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
@@ -332,6 +332,7 @@
 
         // ==================== RENDER OPPORTUNITIES ====================
         function renderOpportunities() {
+            if (!isDataReady) return;
             oppContainer.innerHTML = '';
             resultsCount.textContent = `${filteredOpportunities.length} ${filteredOpportunities.length === 1 ? 'listing' : 'listings'} found${state.includeClosed ? ' (all statuses)' : ''}`;
 
@@ -376,7 +377,7 @@
                             <div class="flex items-center gap-3 flex-shrink-0">
                                 <button type="button" data-save-index="${idx}" aria-pressed="${isSaved}"
                                         class="px-4 py-2 rounded-lg font-semibold text-sm transition ${isSaved ? 'bg-emerald-100 text-emerald-600 hover:bg-emerald-200' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
-                                    <i class="fa-${isSaved ? 'solid' : 'regular'} fa-bookmark"></i> ${isSaved ? 'Saved' : 'Save'}
+                                    <i class="fa-${isSaved ? 'solid' : 'regular'} fa-bookmark" aria-hidden="true"></i> ${isSaved ? 'Saved' : 'Save'}
                                 </button>
                                 ${providerLink(opp, false)}
                             </div>
@@ -411,7 +412,7 @@
                             <div class="flex gap-2 mt-auto">
                                 <button type="button" data-save-index="${idx}" aria-pressed="${isSaved}"
                                         class="flex-1 px-3 py-2 rounded-lg font-semibold text-xs transition ${isSaved ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
-                                    <i class="fa-${isSaved ? 'solid' : 'regular'} fa-bookmark"></i> ${isSaved ? 'Saved' : 'Save'}
+                                    <i class="fa-${isSaved ? 'solid' : 'regular'} fa-bookmark" aria-hidden="true"></i> ${isSaved ? 'Saved' : 'Save'}
                                 </button>
                                 ${providerLink(opp, true)}
                             </div>
@@ -487,6 +488,8 @@
 
         viewListBtn.addEventListener('click', () => {
             viewMode = 'list';
+            viewListBtn.setAttribute('aria-pressed', 'true');
+            viewGridBtn.setAttribute('aria-pressed', 'false');
             viewListBtn.classList.add('bg-emerald-100', 'text-emerald-600');
             viewListBtn.classList.remove('bg-slate-100', 'text-slate-600');
             viewGridBtn.classList.add('bg-slate-100', 'text-slate-600');
@@ -496,6 +499,8 @@
 
         viewGridBtn.addEventListener('click', () => {
             viewMode = 'grid';
+            viewGridBtn.setAttribute('aria-pressed', 'true');
+            viewListBtn.setAttribute('aria-pressed', 'false');
             viewGridBtn.classList.add('bg-emerald-100', 'text-emerald-600');
             viewGridBtn.classList.remove('bg-slate-100', 'text-slate-600');
             viewListBtn.classList.add('bg-slate-100', 'text-slate-600');
@@ -504,11 +509,15 @@
         });
 
         filterToggle.addEventListener('click', () => {
-            sidebar.classList.toggle('mobile-open');
+            const isOpen = sidebar.classList.toggle('mobile-open');
+            filterToggle.setAttribute('aria-expanded', String(isOpen));
+            if (isOpen) closeFiltersBtn.focus();
         });
 
         closeFiltersBtn.addEventListener('click', () => {
             sidebar.classList.remove('mobile-open');
+            filterToggle.setAttribute('aria-expanded', 'false');
+            filterToggle.focus();
         });
 
         mobileMenuBtn.addEventListener('click', () => {
