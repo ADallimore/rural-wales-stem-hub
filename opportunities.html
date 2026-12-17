@@ -5,7 +5,14 @@
     <script defer src="https://cloud.umami.is/script.js" data-website-id="ee36f12b-5655-4069-9c58-aa452b479645"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Browse Opportunities - Rural Wales STEM Hub</title>
+    <title>STEM opportunities in Wales | Rural Wales STEM Hub</title>
+    <meta name="description" content="Find Welsh STEM apprenticeships, competitions, scholarships, courses and work experience. Filter opportunities by region and year group, and save deadlines.">
+    <link rel="canonical" href="https://stemhubwales.live/opportunities.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="STEM opportunities in Wales | Rural Wales STEM Hub">
+    <meta property="og:description" content="Find and save STEM opportunities for students in Wales.">
+    <meta property="og:url" content="https://stemhubwales.live/opportunities.html">
+    <meta property="og:image" content="https://stemhubwales.live/preview.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -32,7 +39,7 @@
         .opp-list-item { padding: 1.5rem; border: 1px solid #e2e8f0; border-radius: 12px; transition: all 0.2s; cursor: pointer; }
         .opp-list-item:hover { box-shadow: 0 10px 25px rgba(16, 185, 129, 0.1); border-color: #10b981; }
         
-        @media (max-width: 768px) {
+        @media (width < 1024px) {
             .sidebar { display: none; }
             .sidebar.mobile-open { display: block; position: fixed; left: 0; top: 80px; width: 100%; background: white; z-index: 40; max-height: 60vh; overflow-y: auto; }
         }
@@ -85,16 +92,16 @@
     <div class="flex-grow flex flex-col lg:flex-row max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 gap-8">
 
         <!-- Sidebar Filters (Desktop) -->
-        <aside class="sidebar lg:w-64 flex-shrink-0 lg:block">
+        <aside id="opportunity-filters" class="sidebar lg:w-64 flex-shrink-0 lg:block">
             <div class="bg-white rounded-2xl border border-slate-200 p-6 sticky top-24 shadow-sm">
                 <div class="flex justify-between items-center mb-6 lg:hidden">
                     <h3 class="font-bold text-lg">Filters</h3>
-                    <button id="close-filters" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+                    <button id="close-filters" type="button" aria-label="Close filters" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl" aria-hidden="true"></i></button>
                 </div>
 
                 <!-- Search -->
                 <div class="sidebar-filter-group">
-                    <label class="block text-sm font-bold text-slate-700 mb-3">Search</label>
+                    <label for="search-input" class="block text-sm font-bold text-slate-700 mb-3">Search</label>
                     <input type="text" id="search-input" placeholder="Role, company, keyword..." class="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-sm">
                 </div>
 
@@ -126,20 +133,21 @@
             <!-- Header -->
             <div class="mb-8">
                 <h1 class="text-4xl md:text-5xl font-black text-slate-900 mb-3">Discover Opportunities</h1>
-                <p class="text-slate-600 text-lg max-w-2xl">Filter, search, and save opportunities. Real data from real Welsh STEM providers.</p>
+                <p class="text-slate-600 text-lg max-w-2xl">Explore and save STEM opportunities. Always check the provider’s website for current eligibility, dates and availability.</p>
                 
                 <!-- View Toggle & Results Count -->
                 <div class="flex items-center justify-between mt-6 flex-wrap gap-4">
-                    <div id="results-count" class="text-slate-600 font-semibold">Loading...</div>
+                    <div id="results-count" role="status" aria-live="polite" class="text-slate-600 font-semibold">Loading...</div>
+                    <label class="flex items-center gap-2 text-sm text-slate-700"><input id="include-closed" type="checkbox" class="accent-emerald-600"> Include closed / past-season listings</label>
                     <div class="flex items-center gap-2">
-                        <button id="view-list" class="p-2.5 rounded-lg bg-emerald-100 text-emerald-600 hover:bg-emerald-600 hover:text-white transition" title="List view">
-                            <i class="fa-solid fa-list"></i>
+                        <button id="view-list" type="button" aria-label="List view" aria-pressed="true" class="p-2.5 rounded-lg bg-emerald-100 text-emerald-600 hover:bg-emerald-600 hover:text-white transition" title="List view">
+                            <i class="fa-solid fa-list" aria-hidden="true"></i>
                         </button>
-                        <button id="view-grid" class="p-2.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition" title="Grid view">
-                            <i class="fa-solid fa-grid-2"></i>
+                        <button id="view-grid" type="button" aria-label="Grid view" aria-pressed="false" class="p-2.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition" title="Grid view">
+                            <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
                         </button>
-                        <button id="filter-toggle" class="lg:hidden p-2.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-                            <i class="fa-solid fa-sliders"></i>
+                        <button id="filter-toggle" type="button" aria-label="Filters" aria-controls="opportunity-filters" aria-expanded="false" class="lg:hidden p-2.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                            <i class="fa-solid fa-sliders" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
@@ -149,6 +157,12 @@
             <div id="loading-state" class="flex flex-col items-center justify-center py-24 text-center">
                 <div class="loader mb-4"></div>
                 <p class="text-slate-600 font-semibold">Loading opportunities from Wales...</p>
+            </div>
+
+            <div id="load-error" role="alert" class="hidden text-center py-16 px-6 bg-white rounded-2xl border border-slate-200">
+                <p class="font-semibold text-slate-900">We couldn’t load opportunities just now.</p>
+                <p class="text-slate-600 mt-2">Please try again. Your saved timeline is still available.</p>
+                <button id="retry-load" type="button" class="mt-4 px-4 py-2 bg-slate-900 text-white font-semibold rounded-lg">Try again</button>
             </div>
 
             <!-- Opportunities List/Grid -->
@@ -164,20 +178,23 @@
     </div>
 
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="opportunity-utils.js"></script>
     <script>
-        AOS.init({ once: true, offset: 50 });
+        if (window.AOS) AOS.init({ once: true, offset: 50 });
 
         // ==================== DATA & STATE ====================
         const sheetCSVUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQSyvn7qSCsr734NAvG_1QTR1rP6Cb_WwJfE5UW1hXAEhG99a8LHygnKwAYaL2Q0EiOeUkGpdbZKWKN/pub?output=csv";
         let allOpportunities = [];
         let filteredOpportunities = [];
         let viewMode = 'list'; // 'list' or 'grid'
+        let isDataReady = false;
         
         const state = {
             search: '',
             categories: new Set(),
             regions: new Set(),
-            years: new Set()
+            years: new Set(),
+            includeClosed: false
         };
 
         // ==================== UI ELEMENTS ====================
@@ -197,38 +214,67 @@
         const closeFiltersBtn = document.getElementById('close-filters');
         const mobileMenuBtn = document.getElementById('mobile-menu-btn');
         const mobileMenu = document.getElementById('mobile-menu');
+        const includeClosedInput = document.getElementById('include-closed');
+        const loadError = document.getElementById('load-error');
+        const retryLoad = document.getElementById('retry-load');
 
         // ==================== DATA LOADING ====================
+        function showLoadError() {
+            isDataReady = false;
+            loadingState.classList.add('hidden');
+            oppContainer.classList.add('hidden');
+            emptyState.classList.add('hidden');
+            loadError.classList.remove('hidden');
+            resultsCount.textContent = 'Could not load listings';
+        }
+
         function loadData() {
-            Papa.parse(sheetCSVUrl, {
-                download: true,
-                header: true,
-                skipEmptyLines: true,
-                complete: (results) => {
-                    allOpportunities = results.data.filter(item => item.Title && item.Title.trim());
-                    buildFilters();
-                    applyFilters();
-                    loadingState.classList.add('hidden');
-                }
-            });
+            isDataReady = false;
+            loadError.classList.add('hidden');
+            emptyState.classList.add('hidden');
+            oppContainer.classList.add('hidden');
+            loadingState.classList.remove('hidden');
+            resultsCount.textContent = 'Loading...';
+            if (!window.Papa) { showLoadError(); return; }
+            try {
+                Papa.parse(sheetCSVUrl, {
+                    download: true,
+                    header: true,
+                    skipEmptyLines: true,
+                    error: showLoadError,
+                    complete: (results) => {
+                        if (!results.meta?.fields?.includes('Title') || !Array.isArray(results.data)) {
+                            showLoadError();
+                            return;
+                        }
+                        allOpportunities = results.data.filter(item => typeof item.Title === 'string' && item.Title.trim());
+                        isDataReady = true;
+                        buildFilters();
+                        applyFilters();
+                        loadingState.classList.add('hidden');
+                    }
+                });
+            } catch (error) {
+                showLoadError();
+            }
         }
 
         // ==================== BUILD FILTER CHIPS ====================
         function buildFilters() {
             const categories = [...new Set(allOpportunities.map(o => o.Category).filter(Boolean))].sort();
-            const regions = [...new Set(allOpportunities.map(o => o.Region).filter(Boolean))].sort();
+            const regions = [...new Set(allOpportunities.flatMap(o => splitRegions(o.Region)))].sort();
             const years = ['11', '12', '13'];
 
             categoryFilters.innerHTML = categories.map(cat => 
-                `<button class="filter-chip" data-category="${cat}">${cat}</button>`
+                `<button class="filter-chip" type="button" aria-pressed="false" data-category="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`
             ).join('');
 
             regionFilters.innerHTML = regions.map(reg => 
-                `<button class="filter-chip" data-region="${reg}">${reg}</button>`
+                `<button class="filter-chip" type="button" aria-pressed="false" data-region="${escapeHtml(reg)}">${escapeHtml(reg)}</button>`
             ).join('');
 
             yearFilters.innerHTML = years.map(yr => 
-                `<button class="filter-chip" data-year="Year ${yr}">Year ${yr}</button>`
+                `<button class="filter-chip" type="button" aria-pressed="false" data-year="Year ${yr}">Year ${yr}</button>`
             ).join('');
 
             // Attach event listeners
@@ -248,29 +294,33 @@
             if (state[type].has(value)) {
                 state[type].delete(value);
                 btn.classList.remove('active');
+                btn.setAttribute('aria-pressed', 'false');
             } else {
                 state[type].add(value);
                 btn.classList.add('active');
+                btn.setAttribute('aria-pressed', 'true');
             }
             applyFilters();
         }
 
         function applyFilters() {
-            const search = state.search.toLowerCase();
+            if (!isDataReady) return;
+            const search = state.search.trim().toLowerCase();
             
             filteredOpportunities = allOpportunities.filter(opp => {
+                if (!state.includeClosed && calculateUrgency(opp.Deadline).closed) return false;
                 const matchSearch = !search || 
                     opp.Title.toLowerCase().includes(search) || 
                     (opp.Description || '').toLowerCase().includes(search) ||
                     (opp.Category || '').toLowerCase().includes(search);
                 
                 const matchCategory = state.categories.size === 0 || state.categories.has(opp.Category);
-                const matchRegion = state.regions.size === 0 || state.regions.has(opp.Region);
+                const matchRegion = state.regions.size === 0 || splitRegions(opp.Region).some(region => state.regions.has(region));
                 
                 let matchYear = state.years.size === 0;
                 if (state.years.size > 0) {
                     matchYear = Array.from(state.years).some(yr => 
-                        (opp.YearGroup || '').includes(yr.replace('Year ', ''))
+                        String(opp.YearGroup || '').split(/[^0-9]+/).includes(yr.replace('Year ', ''))
                     );
                 }
                 
@@ -282,8 +332,9 @@
 
         // ==================== RENDER OPPORTUNITIES ====================
         function renderOpportunities() {
+            if (!isDataReady) return;
             oppContainer.innerHTML = '';
-            resultsCount.textContent = `${filteredOpportunities.length} ${filteredOpportunities.length === 1 ? 'opportunity' : 'opportunities'} found`;
+            resultsCount.textContent = `${filteredOpportunities.length} ${filteredOpportunities.length === 1 ? 'listing' : 'listings'} found${state.includeClosed ? ' (all statuses)' : ''}`;
 
             if (filteredOpportunities.length === 0) {
                 oppContainer.classList.add('hidden');
@@ -307,36 +358,35 @@
             
             oppContainer.innerHTML = filteredOpportunities.map((opp, idx) => {
                 const urgency = calculateUrgency(opp.Deadline);
-                const savedItems = JSON.parse(localStorage.getItem('mySTEMTimeline')) || [];
+                const savedItems = getSavedItems();
                 const isSaved = savedItems.some(s => s.title === opp.Title);
                 
                 return `
-                    <div class="opp-list-item bg-white group" data-aos="fade-up" data-aos-delay="${idx * 50}">
+                    <div class="opp-list-item bg-white group" data-aos="fade-up" data-aos-delay="${Math.min(idx, 4) * 50}">
                         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                             <div class="flex-1">
                                 <div class="flex items-center gap-3 mb-2 flex-wrap">
-                                    <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full uppercase tracking-wide">${opp.Category || 'STEM'}</span>
-                                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wide">${opp.Region || 'N/A'}</span>
+                                    <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full uppercase tracking-wide">${escapeHtml(opp.Category || 'STEM')}</span>
+                                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wide">${escapeHtml(opp.Region || 'N/A')}</span>
                                     <span class="urgency-badge ${urgency.class} text-xs font-bold px-2.5 py-1 rounded-full">${urgency.text}</span>
                                 </div>
-                                <h3 class="text-xl font-black text-slate-900 mb-2 group-hover:text-emerald-600 transition">${opp.Title}</h3>
-                                <p class="text-slate-600 text-sm line-clamp-2">${opp.Description || 'No description available'}</p>
+                                <h3 class="text-xl font-black text-slate-900 mb-2 group-hover:text-emerald-600 transition">${escapeHtml(opp.Title)}</h3>
+                                <p class="text-slate-600 text-sm line-clamp-2">${escapeHtml(opp.Description || 'No description available')}</p>
+                                <p class="text-xs text-slate-500 mt-2">Year groups: ${escapeHtml(opp.YearGroup || 'Check provider')} · Deadline: ${escapeHtml(opp.Deadline || 'Check provider')}</p>
                             </div>
                             <div class="flex items-center gap-3 flex-shrink-0">
-                                <button onclick="saveTL(this, '${opp.Title.replace(/'/g, "\\'")}', '${(opp.Deadline || 'TBC').replace(/'/g, "\\'")}', '${(opp.Category || 'STEM').replace(/'/g, "\\'")}', '${(opp.Link || '#').replace(/'/g, "\\'")}')" 
+                                <button type="button" data-save-index="${idx}" aria-pressed="${isSaved}"
                                         class="px-4 py-2 rounded-lg font-semibold text-sm transition ${isSaved ? 'bg-emerald-100 text-emerald-600 hover:bg-emerald-200' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
-                                    <i class="fa-${isSaved ? 'solid' : 'regular'} fa-bookmark"></i> ${isSaved ? 'Saved' : 'Save'}
+                                    <i class="fa-${isSaved ? 'solid' : 'regular'} fa-bookmark" aria-hidden="true"></i> ${isSaved ? 'Saved' : 'Save'}
                                 </button>
-                                <a href="${opp.Link || '#'}" target="_blank" rel="noopener" class="px-4 py-2 bg-slate-900 hover:bg-emerald-600 text-white font-semibold rounded-lg transition text-sm flex items-center gap-1">
-                                    Apply <i class="fa-solid fa-arrow-up-right text-xs"></i>
-                                </a>
+                                ${providerLink(opp, false)}
                             </div>
                         </div>
                     </div>
                 `;
             }).join('');
 
-            AOS.refresh();
+            if (window.AOS) AOS.refresh();
         }
 
         function renderGridView() {
@@ -346,78 +396,79 @@
             
             oppContainer.innerHTML = filteredOpportunities.map((opp, idx) => {
                 const urgency = calculateUrgency(opp.Deadline);
-                const savedItems = JSON.parse(localStorage.getItem('mySTEMTimeline')) || [];
+                const savedItems = getSavedItems();
                 const isSaved = savedItems.some(s => s.title === opp.Title);
                 
                 return `
-                    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-xl hover:border-emerald-300 transition-all group" data-aos="fade-up" data-aos-delay="${idx * 50}">
+                    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-xl hover:border-emerald-300 transition-all group" data-aos="fade-up" data-aos-delay="${Math.min(idx, 4) * 50}">
                         <div class="p-6 h-full flex flex-col">
                             <div class="flex items-center justify-between mb-4">
-                                <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full uppercase">${opp.Category || 'STEM'}</span>
+                                <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full uppercase">${escapeHtml(opp.Category || 'STEM')}</span>
                                 <span class="urgency-badge ${urgency.class} text-xs font-bold px-2 py-1 rounded-full">${urgency.text}</span>
                             </div>
-                            <h3 class="text-lg font-black text-slate-900 mb-2 line-clamp-2 group-hover:text-emerald-600 transition">${opp.Title}</h3>
-                            <p class="text-slate-600 text-sm mb-4 line-clamp-3 flex-grow">${opp.Description || 'No description available'}</p>
-                            <div class="text-xs text-slate-500 mb-4 font-semibold">${opp.Region || 'N/A'} • Closes: ${opp.Deadline || 'TBC'}</div>
+                            <h3 class="text-lg font-black text-slate-900 mb-2 line-clamp-2 group-hover:text-emerald-600 transition">${escapeHtml(opp.Title)}</h3>
+                            <p class="text-slate-600 text-sm mb-4 line-clamp-3 flex-grow">${escapeHtml(opp.Description || 'No description available')}</p>
+                            <div class="text-xs text-slate-500 mb-4 font-semibold">${escapeHtml(opp.Region || 'N/A')} • Deadline: ${escapeHtml(opp.Deadline || 'Check provider')} • Year groups: ${escapeHtml(opp.YearGroup || 'Check provider')}</div>
                             <div class="flex gap-2 mt-auto">
-                                <button onclick="saveTL(this, '${opp.Title.replace(/'/g, "\\'")}', '${(opp.Deadline || 'TBC').replace(/'/g, "\\'")}', '${(opp.Category || 'STEM').replace(/'/g, "\\'")}', '${(opp.Link || '#').replace(/'/g, "\\'")}')" 
+                                <button type="button" data-save-index="${idx}" aria-pressed="${isSaved}"
                                         class="flex-1 px-3 py-2 rounded-lg font-semibold text-xs transition ${isSaved ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
-                                    <i class="fa-${isSaved ? 'solid' : 'regular'} fa-bookmark"></i> ${isSaved ? 'Saved' : 'Save'}
+                                    <i class="fa-${isSaved ? 'solid' : 'regular'} fa-bookmark" aria-hidden="true"></i> ${isSaved ? 'Saved' : 'Save'}
                                 </button>
-                                <a href="${opp.Link || '#'}" target="_blank" class="flex-1 px-3 py-2 bg-slate-900 hover:bg-emerald-600 text-white font-semibold rounded-lg transition text-xs flex items-center justify-center gap-1">
-                                    Apply <i class="fa-solid fa-arrow-up-right text-xs"></i>
-                                </a>
+                                ${providerLink(opp, true)}
                             </div>
                         </div>
                     </div>
                 `;
             }).join('');
 
-            AOS.refresh();
+            if (window.AOS) AOS.refresh();
         }
 
         // ==================== UTILITY FUNCTIONS ====================
-        function calculateUrgency(deadline) {
-            if (!deadline || deadline.toUpperCase() === 'TBC') return { text: 'TBC', class: 'bg-slate-100 text-slate-600' };
-            if (deadline.toLowerCase() === 'rolling') return { text: 'Rolling', class: 'bg-blue-100 text-blue-600' };
-            
-            const parts = deadline.split('/');
-            let dateObj;
-            if (parts.length === 3) {
-                dateObj = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
-            } else {
-                dateObj = new Date(deadline);
-            }
-            
-            if (isNaN(dateObj.getTime())) return { text: 'Unknown', class: 'bg-slate-100 text-slate-600' };
-            
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            const daysLeft = Math.ceil((dateObj - today) / (1000 * 60 * 60 * 24));
-            
-            if (daysLeft < 0) return { text: 'Closed', class: 'urgency-closed' };
-            if (daysLeft <= 14) return { text: `${daysLeft} days`, class: 'urgency-hot' };
-            return { text: `${daysLeft} days`, class: 'urgency-ok' };
+        function providerLink(opp, grid) {
+            const url = safeProviderUrl(opp.Link);
+            const classes = grid ? 'flex-1 px-3 py-2 bg-slate-900 hover:bg-emerald-600 text-white font-semibold rounded-lg transition text-xs flex items-center justify-center gap-1' :
+                'px-4 py-2 bg-slate-900 hover:bg-emerald-600 text-white font-semibold rounded-lg transition text-sm flex items-center gap-1';
+            if (!url) return '<span class="text-slate-500 text-xs">Provider link unavailable</span>';
+            return '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer" class="' + classes +
+                '">View provider <i class="fa-solid fa-arrow-up-right text-xs" aria-hidden="true"></i></a>';
         }
 
         function saveTL(btn, title, deadline, category, link) {
-            let savedItems = JSON.parse(localStorage.getItem('mySTEMTimeline')) || [];
+            const savedItems = getSavedItems();
             const exists = savedItems.findIndex(s => s.title === title);
-            
-            if (exists > -1) {
-                savedItems.splice(exists, 1);
-                btn.className = 'px-4 py-2 rounded-lg font-semibold text-sm transition bg-slate-100 text-slate-600 hover:bg-slate-200';
-                btn.innerHTML = '<i class="fa-regular fa-bookmark"></i> Save';
-            } else {
-                savedItems.push({ title, deadline, category, link });
-                btn.className = 'px-4 py-2 rounded-lg font-semibold text-sm transition bg-emerald-100 text-emerald-600 hover:bg-emerald-200';
-                btn.innerHTML = '<i class="fa-solid fa-bookmark"></i> Saved';
+            if (exists > -1) savedItems.splice(exists, 1);
+            else savedItems.push({ title, deadline, category, link });
+            try {
+                localStorage.setItem('mySTEMTimeline', JSON.stringify(savedItems));
+            } catch {
+                btn.textContent = 'Saving unavailable';
+                return;
             }
-            
-            localStorage.setItem('mySTEMTimeline', JSON.stringify(savedItems));
+            const isSaved = exists === -1;
+            btn.setAttribute('aria-pressed', String(isSaved));
+            btn.classList.toggle('bg-emerald-100', isSaved);
+            btn.classList.toggle('text-emerald-600', isSaved);
+            btn.classList.toggle('hover:bg-emerald-200', isSaved);
+            btn.classList.toggle('bg-slate-100', !isSaved);
+            btn.classList.toggle('text-slate-600', !isSaved);
+            btn.classList.toggle('hover:bg-slate-200', !isSaved);
+            btn.innerHTML = isSaved ? '<i class="fa-solid fa-bookmark" aria-hidden="true"></i> Saved' : '<i class="fa-regular fa-bookmark" aria-hidden="true"></i> Save';
         }
 
         // ==================== EVENT LISTENERS ====================
+        retryLoad.addEventListener('click', loadData);
+        includeClosedInput.addEventListener('change', () => {
+            state.includeClosed = includeClosedInput.checked;
+            applyFilters();
+        });
+        oppContainer.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-save-index]');
+            if (!button) return;
+            const opp = filteredOpportunities[Number(button.dataset.saveIndex)];
+            if (opp) saveTL(button, opp.Title, opp.Deadline || 'TBC', opp.Category || 'STEM', safeProviderUrl(opp.Link));
+        });
+
         searchInput.addEventListener('input', (e) => {
             state.search = e.target.value;
             applyFilters();
@@ -428,13 +479,17 @@
             state.categories.clear();
             state.regions.clear();
             state.years.clear();
+            state.includeClosed = false;
+            includeClosedInput.checked = false;
             searchInput.value = '';
-            document.querySelectorAll('.filter-chip').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.filter-chip').forEach(btn => { btn.classList.remove('active'); btn.setAttribute('aria-pressed', 'false'); });
             applyFilters();
         });
 
         viewListBtn.addEventListener('click', () => {
             viewMode = 'list';
+            viewListBtn.setAttribute('aria-pressed', 'true');
+            viewGridBtn.setAttribute('aria-pressed', 'false');
             viewListBtn.classList.add('bg-emerald-100', 'text-emerald-600');
             viewListBtn.classList.remove('bg-slate-100', 'text-slate-600');
             viewGridBtn.classList.add('bg-slate-100', 'text-slate-600');
@@ -444,6 +499,8 @@
 
         viewGridBtn.addEventListener('click', () => {
             viewMode = 'grid';
+            viewGridBtn.setAttribute('aria-pressed', 'true');
+            viewListBtn.setAttribute('aria-pressed', 'false');
             viewGridBtn.classList.add('bg-emerald-100', 'text-emerald-600');
             viewGridBtn.classList.remove('bg-slate-100', 'text-slate-600');
             viewListBtn.classList.add('bg-slate-100', 'text-slate-600');
@@ -452,11 +509,15 @@
         });
 
         filterToggle.addEventListener('click', () => {
-            sidebar.classList.toggle('mobile-open');
+            const isOpen = sidebar.classList.toggle('mobile-open');
+            filterToggle.setAttribute('aria-expanded', String(isOpen));
+            if (isOpen) closeFiltersBtn.focus();
         });
 
         closeFiltersBtn.addEventListener('click', () => {
             sidebar.classList.remove('mobile-open');
+            filterToggle.setAttribute('aria-expanded', 'false');
+            filterToggle.focus();
         });
 
         mobileMenuBtn.addEventListener('click', () => {
