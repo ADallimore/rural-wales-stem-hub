@@ -232,11 +232,12 @@
         </section>
     </div>
 
+    <script src="opportunity-utils.js"></script>
     <script>
         // ==================== LOAD & RENDER TIMELINE ====================
         function renderTimeline() {
             const container = document.getElementById('timeline-container');
-            const savedItems = JSON.parse(localStorage.getItem('mySTEMTimeline')) || [];
+            const savedItems = getSavedItems();
 
             // Update stats
             const stats = {
@@ -248,14 +249,9 @@
 
             savedItems.forEach(item => {
                 const urgency = calculateUrgency(item.deadline);
-                if (urgency.text.includes('days') && !urgency.text.includes('Closed')) {
-                    const days = parseInt(urgency.text);
-                    if (days <= 14) stats.hot++;
-                } else if (urgency.text === 'Rolling') {
-                    stats.rolling++;
-                } else if (urgency.text === 'Closed') {
-                    stats.closed++;
-                }
+                if (urgency.closed) stats.closed++;
+                else if (urgency.rolling) stats.rolling++;
+                else if (Number.isFinite(urgency.daysLeft) && urgency.daysLeft <= 14) stats.hot++;
             });
 
             document.getElementById('stat-total').textContent = stats.total;
@@ -278,30 +274,28 @@
             }
 
             // Sort by urgency
-            const sorted = [...savedItems].sort((a, b) => {
-                const urgencyA = calculateDaysLeft(a.deadline);
-                const urgencyB = calculateDaysLeft(b.deadline);
-                return urgencyA - urgencyB;
-            });
+            const sorted = savedItems.map((item, index) => ({ item, index, urgency: calculateUrgency(item.deadline) }))
+                .sort((a, b) => {
+                    const rank = entry => entry.urgency.closed ? 2 : Number.isFinite(entry.urgency.daysLeft) ? 0 : 1;
+                    return rank(a) - rank(b) || (a.urgency.daysLeft ?? Infinity) - (b.urgency.daysLeft ?? Infinity) || a.index - b.index;
+                });
 
-            container.innerHTML = sorted.map((item, idx) => {
-                const urgency = calculateUrgency(item.deadline);
+            container.innerHTML = sorted.map(({ item, index, urgency }) => {
+                const url = safeProviderUrl(item.link);
                 return `
                     <div class="bg-white rounded-xl border border-slate-200 hover:shadow-lg transition-shadow p-5">
                         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                             <div class="flex-1">
                                 <div class="flex items-center gap-3 mb-2 flex-wrap">
-                                    <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full uppercase">${item.category}</span>
+                                    <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full uppercase">${escapeHtml(item.category || 'STEM')}</span>
                                     <span class="urgency-badge ${urgency.class} text-xs font-bold px-2.5 py-1 rounded-full">${urgency.text}</span>
                                 </div>
-                                <h3 class="text-lg font-bold text-slate-900 mb-1">${item.title}</h3>
-                                <p class="text-sm text-slate-600">Deadline: <span class="font-semibold">${item.deadline}</span></p>
+                                <h3 class="text-lg font-bold text-slate-900 mb-1">${escapeHtml(item.title)}</h3>
+                                <p class="text-sm text-slate-600">Deadline: <span class="font-semibold">${escapeHtml(item.deadline || 'Check provider')}</span></p>
                             </div>
                             <div class="flex items-center gap-3">
-                                <a href="${item.link}" target="_blank" class="px-4 py-2.5 bg-slate-900 hover:bg-emerald-600 text-white font-bold rounded-lg transition text-sm flex items-center gap-2">
-                                    Apply Now <i class="fa-solid fa-arrow-up-right text-xs"></i>
-                                </a>
-                                <button onclick="removeItem(${idx})" class="px-3 py-2.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition" title="Remove">
+                                ${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 bg-slate-900 hover:bg-emerald-600 text-white font-bold rounded-lg transition text-sm flex items-center gap-2">View provider <i class="fa-solid fa-arrow-up-right text-xs" aria-hidden="true"></i></a>` : '<span class="text-xs text-slate-500">Provider link unavailable</span>'}
+                                <button data-remove-index="${index}" type="button" class="px-3 py-2.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition" aria-label="Remove ${escapeHtml(item.title)}" title="Remove">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </div>
@@ -311,43 +305,19 @@
             }).join('');
         }
 
-        function calculateDaysLeft(deadline) {
-            if (!deadline || deadline.toUpperCase() === 'TBC') return Infinity;
-            if (deadline.toLowerCase() === 'rolling') return 9999;
-            
-            const parts = deadline.split('/');
-            let dateObj;
-            if (parts.length === 3) {
-                dateObj = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
-            } else {
-                dateObj = new Date(deadline);
-            }
-            
-            if (isNaN(dateObj.getTime())) return Infinity;
-            
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            return Math.ceil((dateObj - today) / (1000 * 60 * 60 * 24));
-        }
-
-        function calculateUrgency(deadline) {
-            if (!deadline || deadline.toUpperCase() === 'TBC') return { text: 'TBC', class: 'bg-slate-100 text-slate-600' };
-            if (deadline.toLowerCase() === 'rolling') return { text: 'Rolling', class: 'bg-blue-100 text-blue-600' };
-            
-            const daysLeft = calculateDaysLeft(deadline);
-            
-            if (daysLeft < 0) return { text: 'Closed', class: 'urgency-closed' };
-            if (daysLeft <= 14) return { text: `${daysLeft} days left`, class: 'urgency-hot' };
-            if (daysLeft <= 60) return { text: `${daysLeft} days left`, class: 'urgency-ok' };
-            return { text: `${daysLeft} days left`, class: 'bg-slate-100 text-slate-600' };
-        }
-
-        function removeItem(index) {
-            let savedItems = JSON.parse(localStorage.getItem('mySTEMTimeline')) || [];
+        function removeItem(index, button) {
+            const savedItems = getSavedItems();
+            if (!Number.isInteger(index) || index < 0 || index >= savedItems.length) return;
             savedItems.splice(index, 1);
-            localStorage.setItem('mySTEMTimeline', JSON.stringify(savedItems));
+            try { localStorage.setItem('mySTEMTimeline', JSON.stringify(savedItems)); }
+            catch { button.textContent = 'Remove unavailable'; return; }
             renderTimeline();
         }
+
+        document.getElementById('timeline-container').addEventListener('click', event => {
+            const button = event.target.closest('[data-remove-index]');
+            if (button) removeItem(Number(button.dataset.removeIndex), button);
+        });
 
         // ==================== MOBILE MENU ====================
         document.getElementById('mobile-menu-btn').addEventListener('click', () => {
